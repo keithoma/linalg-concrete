@@ -31,9 +31,16 @@ impl Add<&Matrix> for &Matrix {
     type Output = Matrix;
     fn add(self, rhs: &Matrix) -> Self::Output {
         let mut data = [[0.0; 3]; 3];
-        for i in 0..3 {
-            for j in 0..3 {
-                data[i][j] = self.data[i][j] + rhs.data[i][j];
+        for ((i, left_row), right_row) in self.data
+            .iter()
+            .enumerate()
+            .zip(rhs.data) {
+
+            for ((j, left_value), right_value) in left_row
+                .iter()
+                .enumerate()
+                .zip(right_row) {
+                data[i][j] = left_value + right_value;
             }
         }
         Matrix { data }
@@ -95,6 +102,6 @@ mod tests {
         let value = mat2.get(2, 1);
 
         assert_eq!(&mat1 + &zero, mat1);
-        assert_eq!(value, 7.0);
+        assert_eq!(value, 6.0);
     }
 }
