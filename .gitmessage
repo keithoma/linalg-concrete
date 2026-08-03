@@ -1,0 +1,6 @@
+<type>(<scope>): <subject, imperative mood, no period, ≤72 chars>
+
+<body — explain WHY, not what the diff already shows. Wrap at ~72 chars.
+Optional; omit for genuinely trivial changes.>
+
+<footer — optional. "BREAKING CHANGE: ..." or "Refs #123">
