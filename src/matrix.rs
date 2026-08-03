@@ -1,4 +1,5 @@
 use std::ops::Add;
+use std::ops::Sub;
 
 #[derive(Debug, PartialEq)]
 pub struct Matrix {
@@ -43,6 +44,26 @@ impl Add<&Matrix> for &Matrix {
                 data[i][j] = left_value + right_value;
             }
         }
+        Matrix { data }
+    }
+}
+
+impl Sub<&Matrix> for &Matrix {
+    type Output = Matrix;
+    fn sub(self, rhs: &Matrix) -> Self::Output {
+        let mut data = [[0.0; 3]; 3];
+        for ((i, left_row), right_row) in self.data
+            .iter()
+            .enumerate()
+            .zip(rhs.data) {
+
+                for ((j, left_value), right_value) in left_row
+                    .iter()
+                    .enumerate()
+                    .zip(right_row) {
+                        data[i][j] = left_value - right_value;
+                    }
+            }
         Matrix { data }
     }
 }
@@ -103,5 +124,12 @@ mod tests {
 
         assert_eq!(&mat1 + &zero, mat1);
         assert_eq!(value, 6.0);
+    }
+
+    #[test]
+    fn test_sub() {
+        let zero = Matrix::zero();
+        let mat = &Matrix::identity() - &Matrix::identity();
+        assert_eq!(zero, mat);
     }
 }
