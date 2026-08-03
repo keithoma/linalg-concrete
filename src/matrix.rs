@@ -24,3 +24,47 @@ impl Matrix {
         self.data[col][row]
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DATA: [[f64; 3]; 3] = [
+        [1.0, 2.0, 3.0],
+        [2.0, 3.0, 4.0],
+        [5.0, 6.0, 7.0]
+    ];
+
+    #[test]
+    fn test_constructor_and_new() {
+        let mat1: Matrix = Matrix { data: DATA };
+        let mat2: Matrix = Matrix::new(DATA);
+        assert_eq!(mat1, mat2);
+    }
+
+    #[test]
+    fn test_zero() {
+        let mat: Matrix = Matrix::zero();
+        for row in mat.data.iter() {
+            for value in row.iter() {
+                assert_eq!(*value, 0.0);
+            }
+        }
+    }
+
+    #[test]
+    fn test_identity() {
+        let mat: Matrix = Matrix::identity();
+        let sum: f64 = mat.data.iter().flatten().sum();
+        assert_eq!(sum, 3.0);
+    }
+
+    #[test]
+    fn test_get() {
+        let mat: Matrix = Matrix { data: DATA };
+        let i: f64 = 0.0;
+        for n in mat.data.iter().flatten() {
+            assert_eq!(i, n + 1.0);
+        }
+    }
+}
