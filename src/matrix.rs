@@ -1,7 +1,9 @@
 use std::ops::Add;
 use std::ops::Sub;
+use std::ops::Mul;
 
-#[derive(Debug, PartialEq)]
+
+#[derive(Debug, PartialEq, Copy, Clone)]
 pub struct Matrix {
     data: [[f64; 3]; 3]
 }
@@ -25,6 +27,16 @@ impl Matrix {
 
     pub fn get(&self, row: usize, col: usize) -> f64 {
         self.data[row][col]
+    }
+
+    pub fn transpose(&self) -> Self {
+        let mut data = [[0.0; 3]; 3];
+        for (i, row) in self.data.iter().enumerate() {
+            for (j, cell) in row.iter().enumerate() {
+                data[j][i] = *cell;
+            }
+        }
+        Matrix { data }
     }
 }
 
@@ -68,15 +80,81 @@ impl Sub<&Matrix> for &Matrix {
     }
 }
 
+impl Mul<&Matrix> for &Matrix {
+    type Output = Matrix;
+
+    fn mul(self, rhs: &Matrix) -> Self::Output {
+        let mut data = [[0.0; 3]; 3];
+        for ((i, left_row), right_row) in self.data
+            .iter()
+            .enumerate()
+            .zip(rhs.data) {
+                for ((j, left_value), right_value) in left_row
+                    .iter()
+                    .enumerate()
+                    .zip(right_row) {
+                        data[i][j] = left_row.iter()
+                                             .zip(right_row)
+                                             .map(|(a, b)| a * b)
+                                             .sum();
+                    println!("i = {} | left_row = {:?} | right_row = {:?} | j = {:?} | left_value = {:?} | right_value = {:?}", i, left_row, right_row, j, left_value, right_value);
+                    println!("{:?}\n\n", data);
+                }
+        }
+        
+        Matrix { data }
+    }
+}
+
+
+impl Mul<f64> for &Matrix {
+    type Output = Matrix;
+
+    fn mul(self, scalar: f64) -> Self::Output {
+        let mut data: [[f64; 3]; 3] = self.data.clone();
+        for row in data.iter_mut() {
+            for cell in row.iter_mut() {
+                *cell *= scalar;
+            }
+        }
+        Matrix { data }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const DATA: [[f64; 3]; 3] = [
         [1.0, 2.0, 3.0],
-        [2.0, 3.0, 4.0],
-        [5.0, 6.0, 7.0]
+        [4.0, 5.0, 6.0],
+        [7.0, 8.0, 9.0]
     ];
+
+    const TRANSPOSE: [[f64; 3]; 3] = [
+        [1.0, 4.0, 7.0],
+        [2.0, 5.0, 8.0],
+        [3.0, 6.0, 9.0]
+    ];
+
+    const SQUARE: [[f64; 3]; 3] = [
+        [30.0, 36.0, 42.0],
+        [66.0, 81.0, 96.0],
+        [102.0, 126.0, 150.0]
+    ];
+
+    #[test]
+    fn test_mul_scalar() {
+        let mat1 = Matrix { data: DATA };
+        let mat2 = Matrix { data: [
+            [2.0, 4.0, 6.0],
+            [4.0, 6.0, 8.0],
+            [10.0, 12.0, 14.0]
+        ]
+        };
+
+        assert_eq!(&mat1 * 2.0, mat2);
+    }
 
     #[test]
     fn test_constructor_and_new() {
@@ -114,6 +192,13 @@ mod tests {
     }
 
     #[test]
+    fn test_transpose() {
+        let mat = Matrix { data: DATA };
+        let transpose = Matrix { data: TRANSPOSE };
+        assert_eq!(mat.transpose(), transpose);
+    }
+
+    #[test]
     fn test_add() {
         let zero = Matrix::zero();
         let unit = Matrix::identity();
@@ -131,5 +216,15 @@ mod tests {
         let zero = Matrix::zero();
         let mat = &Matrix::identity() - &Matrix::identity();
         assert_eq!(zero, mat);
+    }
+
+    #[test]
+    fn test_mul() {
+        let zero = Matrix::zero();
+        let mat1 = Matrix { data: DATA };
+        let mat2 = Matrix { data: SQUARE };
+
+        assert_eq!(&mat1 * &mat1, mat2);
+        // assert_eq!(&mat1 * &mat1, mat2);
     }
 }
